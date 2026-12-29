@@ -68,3 +68,26 @@ test("decodes Hebrew OSHM wayyiqtol and construct suffix tags", () => {
   assert.equal(n.ok, true);
   assert.match(n.en, /Preposition \+ Noun Common Masc\. Sg\. Construct \+ Pronominal Suffix 1p Common Pl\./);
 });
+
+test("does not double terminal periods or reuse a series for a monograph",()=>{
+ const r=generateCitations({type:"monograph",author:"Douglas J. Moo",title:"Romans",edition:"2nd ed.",seriesCode:"WBC",city:"Test",publisher:"Example",year:"2018"});
+ for(const text of [r.turBib,r.sblBib])assert.doesNotMatch(text,/\.\.|WBC|Word Biblical/);
+});
+test("keeps a journal pinpoint separate from the full article",()=>{
+ const r=generateCitations({type:"journal",author:"A. Author",title:"Test",journal:"Example",pages:"23",articlePages:"20–40",year:"2026",seriesVol:"7"});
+ assert.match(r.turBib,/20–40\.$/); assert.match(r.turFull,/23\.$/);
+});
+test("fails closed for unsupported inputs",()=>{
+ for(const x of ["invalid","V- 3AMI","V- --------","H","HC//Vqw3ms","HUNKNOWN","----NSM-","V- 3AMI-S-- trailing"])assert.equal(decodeAutoMorph(x).ok,false,x);
+ for(const x of ["Gen 0:1","Rom 1:9–3","Unknown 1:1"])assert.equal(formatDtsChineseScripture(x),null);
+ assert.equal(formatDtsChineseScripture("1 John 1:5"),"约翰一书一章5节");
+});
+test("distinguishes the OSHB form from a volitional gloss",()=>{
+ assert.match(decodeAutoMorph("HVqi1cp").en,/Imperfect/);
+ assert.match(decodeAutoMorph("HVqrmsc").en,/Construct/);
+});
+test("the published page imports this engine",async()=>{
+ const {readFileSync}=await import("node:fs");
+ const page=readFileSync(new URL("../index.html",import.meta.url),"utf8");
+ assert.match(page,/from "\.\/src\/citation_engine.js"/);assert.doesNotMatch(page,/const G_POS|const SERIES_MAP/);
+});

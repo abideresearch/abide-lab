@@ -4,9 +4,9 @@
 [![License: Source-Available](https://img.shields.io/badge/License-Source--Available%20(Non--Commercial)-C9A458.svg)](LICENSE)
 [![Live Tool](https://img.shields.io/badge/Live%20App-abidelab.ai.studio-0E1E38.svg)](https://abidelab.ai.studio)
 
-**Zero-login, zero-hallucination browser utilities for seminary students, preaching pastors, and biblical scholars.**
+**Zero-login, client-side browser utilities for seminary students, preaching pastors, and biblical scholars.**
 
-> **Live Web Utility:** [abidelab.ai.studio](https://abidelab.ai.studio)  
+> **Separate Google edition:** [abidelab.ai.studio](https://abidelab.ai.studio)  
 > **Companion Explorer:** [abideresearch.pages.dev/explorer](https://abideresearch.pages.dev/explorer) (Interactive Romans 1 & Genesis 1–3)  
 > **Core Python Engine:** [abideresearch/abide-workbench](https://github.com/abideresearch/abide-workbench)
 
@@ -38,3 +38,5 @@ node --test tests/test_abide_lab.mjs
 ## Licensing
 
 Licensed under the [Abide Research Source-Available Non-Commercial License v1.0](LICENSE) — free for personal seminary study, teaching, and technical inspection; all commercial and hosted redistribution rights are reserved by Abide Research.
+
+The GitHub Pages edition loads the same ES module as the tests. Serve this directory over HTTP. Examples illustrate formatting only. Verify publication data, passage references, and pagination separately.

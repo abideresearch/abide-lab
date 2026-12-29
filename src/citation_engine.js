@@ -85,11 +85,12 @@ export function generateCitations(input) {
   const issue = (input.issue || "").trim();
   const lemma = (input.lemma || "").trim();
 
-  const ser = SERIES_MAP[seriesCode] || SERIES_MAP.NONE;
-  const pubBlock = [city ? `${city}: ${publisher}` : publisher, year]
+  const ser = type === "commentary" && Object.hasOwn(SERIES_MAP,seriesCode) ? SERIES_MAP[seriesCode] : SERIES_MAP.NONE;
+  const pubBlock = [[city,publisher].filter(Boolean).join(": "), year]
     .filter(Boolean)
     .join(", ");
-  const bibAuthor = authorToBib(author);
+  const bibAuthor = (shortTitle === "BDAG" && author.startsWith("Walter Bauer,") ? author.replace("Walter Bauer,", "Bauer, Walter,") : authorToBib(author)).replace(/\.$/,"");
+  const edBib = edition.replace(/\.$/,"");
   const surname = authorSurname(author);
 
   if (type === "lexicon") {
@@ -98,20 +99,21 @@ export function generateCitations(input) {
     const loc = [sv, pages ? `p. ${pages}` : ""].filter(Boolean).join(", ");
     const turFull = `${author}, *${title}*${edition ? `, ${edition}` : ""} (${pubBlock})${loc ? `, ${loc}` : ""}.`;
     const turShort = `${lexAbbr}${loc ? `, ${loc}` : ""}.`;
-    const turBib = `${bibAuthor}. *${title}*.${edition ? ` ${edition}.` : ""} ${pubBlock}.`;
+    const turBib = `${bibAuthor}. *${title}*.${edition ? ` ${edBib}.` : ""} ${pubBlock}.`;
     const sblNote = `${lexAbbr}, ${sv || (pages ? pages : "")}${sv && pages ? `, ${pages}` : ""}.`.replace(/,\s*\./g, ".");
-    const sblBib = `${bibAuthor}. *${title}*.${edition ? ` ${edition}.` : ""} ${pubBlock}.`;
+    const sblBib = `${bibAuthor}. *${title}*.${edition ? ` ${edBib}.` : ""} ${pubBlock}.`;
     return { turFull, turShort, turBib, sblNote, sblBib };
   }
 
   if (type === "journal") {
+    const range = (input.articlePages || "").trim();
     const volIssue = [seriesVol, issue ? `no. ${issue}` : ""].filter(Boolean).join(", ");
     const turFull = `${author}, “${title},” *${journal}* ${volIssue} (${year})${pages ? `: ${pages}` : ""}.`;
-    const turShort = `${surname}, “${shortTitle},” ${pages || ""}.`.replace(/,\s*\./g, ".");
-    const turBib = `${bibAuthor}. “${title}.” *${journal}* ${volIssue} (${year})${pages ? `: ${pages}` : ""}.`;
+    const turShort = `${surname}, “${shortTitle}${pages ? ",” " + pages + "." : ".”"}`.replace(/,\s*\./g, ".");
+    const turBib = `${bibAuthor}. “${title}.” *${journal}* ${volIssue} (${year})${range ? `: ${range}` : ""}.`;
     const sblVol = [seriesVol, issue ? `.${issue}` : ""].join("");
     const sblNote = `${author}, “${title},” *${journal}* ${sblVol} (${year})${pages ? `: ${pages}` : ""}.`;
-    const sblBib = `${bibAuthor}. “${title}.” *${journal}* ${sblVol} (${year})${pages ? `: ${pages}` : ""}.`;
+    const sblBib = `${bibAuthor}. “${title}.” *${journal}* ${sblVol} (${year})${range ? `: ${range}` : ""}.`;
     return { turFull, turShort, turBib, sblNote, sblBib };
   }
 
@@ -123,14 +125,14 @@ export function generateCitations(input) {
   const turFull = `${author}, *${title}*${noteMeta ? `, ${noteMeta}` : ""} (${pubBlock})${pages ? `, ${pages}` : ""}.`;
   const turShort = `${surname}, *${shortTitle}*${pages ? `, ${pages}` : ""}.`;
 
-  const bibMeta = [edition ? `${edition}.` : "", turSeries ? `${turSeries}.` : ""]
+  const bibMeta = [edition ? `${edBib}.` : "", turSeries ? `${turSeries}.` : ""]
     .filter(Boolean)
     .join(" ");
   const turBib = `${bibAuthor}. *${title}*.${bibMeta ? ` ${bibMeta}` : ""} ${pubBlock}.`;
 
   const sblNoteMeta = [edition, sblSeries].filter(Boolean).join(", ");
   const sblNote = `${author}, *${title}*${sblNoteMeta ? `, ${sblNoteMeta}` : ""} (${pubBlock})${pages ? `, ${pages}` : ""}.`;
-  const sblBibMeta = [edition ? `${edition}.` : "", sblSeries ? `${sblSeries}.` : ""]
+  const sblBibMeta = [edition ? `${edBib}.` : "", sblSeries ? `${sblSeries}.` : ""]
     .filter(Boolean)
     .join(" ");
   const sblBib = `${bibAuthor}. *${title}*.${sblBibMeta ? ` ${sblBibMeta}` : ""} ${pubBlock}.`;
@@ -184,12 +186,16 @@ const BOOK_ZH_MAP = {
   rev: "启示录", revelation: "启示录", "启示录": "启示录",
 };
 
+Object.assign(BOOK_ZH_MAP, {"gen": "创世记", "genesis": "创世记", "创世记": "创世记", "exod": "出埃及记", "exodus": "出埃及记", "出埃及记": "出埃及记", "lev": "利未记", "leviticus": "利未记", "利未记": "利未记", "num": "民数记", "numbers": "民数记", "民数记": "民数记", "deut": "申命记", "deuteronomy": "申命记", "申命记": "申命记", "josh": "约书亚记", "joshua": "约书亚记", "约书亚记": "约书亚记", "judg": "士师记", "judges": "士师记", "士师记": "士师记", "ruth": "路得记", "路得记": "路得记", "1sam": "撒母耳记上", "1 samuel": "撒母耳记上", "撒母耳记上": "撒母耳记上", "2sam": "撒母耳记下", "2 samuel": "撒母耳记下", "撒母耳记下": "撒母耳记下", "1kgs": "列王纪上", "1 kings": "列王纪上", "列王纪上": "列王纪上", "2kgs": "列王纪下", "2 kings": "列王纪下", "列王纪下": "列王纪下", "1chr": "历代志上", "1 chronicles": "历代志上", "历代志上": "历代志上", "2chr": "历代志下", "2 chronicles": "历代志下", "历代志下": "历代志下", "ezra": "以斯拉记", "以斯拉记": "以斯拉记", "neh": "尼希米记", "nehemiah": "尼希米记", "尼希米记": "尼希米记", "esth": "以斯帖记", "esther": "以斯帖记", "以斯帖记": "以斯帖记", "job": "约伯记", "约伯记": "约伯记", "ps": "诗篇", "psalms": "诗篇", "诗篇": "诗篇", "prov": "箴言", "proverbs": "箴言", "箴言": "箴言", "eccl": "传道书", "ecclesiastes": "传道书", "传道书": "传道书", "song": "雅歌", "song of songs": "雅歌", "雅歌": "雅歌", "isa": "以赛亚书", "isaiah": "以赛亚书", "以赛亚书": "以赛亚书", "jer": "耶利米书", "jeremiah": "耶利米书", "耶利米书": "耶利米书", "lam": "耶利米哀歌", "lamentations": "耶利米哀歌", "耶利米哀歌": "耶利米哀歌", "ezek": "以西结书", "ezekiel": "以西结书", "以西结书": "以西结书", "dan": "但以理书", "daniel": "但以理书", "但以理书": "但以理书", "hos": "何西阿书", "hosea": "何西阿书", "何西阿书": "何西阿书", "joel": "约珥书", "约珥书": "约珥书", "amos": "阿摩司书", "阿摩司书": "阿摩司书", "obad": "俄巴底亚书", "obadiah": "俄巴底亚书", "俄巴底亚书": "俄巴底亚书", "jonah": "约拿书", "约拿书": "约拿书", "mic": "弥迦书", "micah": "弥迦书", "弥迦书": "弥迦书", "nah": "那鸿书", "nahum": "那鸿书", "那鸿书": "那鸿书", "hab": "哈巴谷书", "habakkuk": "哈巴谷书", "哈巴谷书": "哈巴谷书", "zeph": "西番雅书", "zephaniah": "西番雅书", "西番雅书": "西番雅书", "hag": "哈该书", "haggai": "哈该书", "哈该书": "哈该书", "zech": "撒迦利亚书", "zechariah": "撒迦利亚书", "撒迦利亚书": "撒迦利亚书", "mal": "玛拉基书", "malachi": "玛拉基书", "玛拉基书": "玛拉基书", "matt": "马太福音", "matthew": "马太福音", "马太福音": "马太福音", "mark": "马可福音", "马可福音": "马可福音", "luke": "路加福音", "路加福音": "路加福音", "john": "约翰福音", "约翰福音": "约翰福音", "acts": "使徒行传", "使徒行传": "使徒行传", "rom": "罗马书", "romans": "罗马书", "罗马书": "罗马书", "1cor": "哥林多前书", "1 corinthians": "哥林多前书", "哥林多前书": "哥林多前书", "2cor": "哥林多后书", "2 corinthians": "哥林多后书", "哥林多后书": "哥林多后书", "gal": "加拉太书", "galatians": "加拉太书", "加拉太书": "加拉太书", "eph": "以弗所书", "ephesians": "以弗所书", "以弗所书": "以弗所书", "phil": "腓立比书", "philippians": "腓立比书", "腓立比书": "腓立比书", "col": "歌罗西书", "colossians": "歌罗西书", "歌罗西书": "歌罗西书", "1thess": "帖撒罗尼迦前书", "1 thessalonians": "帖撒罗尼迦前书", "帖撒罗尼迦前书": "帖撒罗尼迦前书", "2thess": "帖撒罗尼迦后书", "2 thessalonians": "帖撒罗尼迦后书", "帖撒罗尼迦后书": "帖撒罗尼迦后书", "1tim": "提摩太前书", "1 timothy": "提摩太前书", "提摩太前书": "提摩太前书", "2tim": "提摩太后书", "2 timothy": "提摩太后书", "提摩太后书": "提摩太后书", "titus": "提多书", "提多书": "提多书", "phlm": "腓利门书", "philemon": "腓利门书", "腓利门书": "腓利门书", "heb": "希伯来书", "hebrews": "希伯来书", "希伯来书": "希伯来书", "jas": "雅各书", "james": "雅各书", "雅各书": "雅各书", "1pet": "彼得前书", "1 peter": "彼得前书", "彼得前书": "彼得前书", "2pet": "彼得后书", "2 peter": "彼得后书", "彼得后书": "彼得后书", "1john": "约翰一书", "1 john": "约翰一书", "约翰一书": "约翰一书", "2john": "约翰二书", "2 john": "约翰二书", "约翰二书": "约翰二书", "3john": "约翰三书", "3 john": "约翰三书", "约翰三书": "约翰三书", "jude": "犹大书", "犹大书": "犹大书", "rev": "启示录", "revelation": "启示录", "启示录": "启示录"});
+
 export function formatDtsChineseScripture(rawRef) {
   const s = (rawRef || "").trim();
-  const m = s.match(/^([1-3]?\s*[A-Za-z\u4e00-\u9fff]+)\.?\s*(\d+)\s*[:：]\s*(\d+(?:\s*[-–]\s*\d+)?)$/);
+  const m = s.match(/^([1-3]?\s*[A-Za-z\u4e00-\u9fff]+(?:\s+[A-Za-z]+)*)\.?\s*(\d+)\s*[:：]\s*(\d+(?:\s*[-–]\s*\d+)?)$/);
   if (!m) return null;
   const bookRaw = m[1].trim().toLowerCase().replace(/\s+/g, " ");
-  const zhBook = BOOK_ZH_MAP[bookRaw] || BOOK_ZH_MAP[bookRaw.replace(/\s+/g, "")] || m[1].trim();
+  const zhBook = BOOK_ZH_MAP[bookRaw] || BOOK_ZH_MAP[bookRaw.replace(/\s+/g, "")];
+  const [first,last=first] = m[3].split(/[-–]/).map(Number);
+  if (!zhBook || +m[2]<1 || +m[2]>150 || first<1 || last<first || last>176) return null;
   const chZh = intToZhChapter(m[2]);
   const verses = m[3].replace(/\s*-\s*/g, "–").replace(/\s+/g, "");
   return `${zhBook}${chZh}章${verses}节`;
@@ -214,18 +220,24 @@ const G_GEN = { M: ["Masculine", "阳性"], F: ["Feminine", "阴性"], N: ["Neut
 export function decodeGreekMorph(rawCode) {
   const parts = (rawCode || "").trim().split(/\s+/);
   let pos = "", code = "";
-  if (parts.length >= 2) {
+  if (parts.length === 2) {
     [pos, code] = parts;
   } else if (parts[0] && parts[0].length === 10) {
     pos = parts[0].slice(0, 2);
     code = parts[0].slice(2);
   } else if (parts[0] && parts[0].length === 8) {
+    if (!/^[123-][PIFAXY]/.test(parts[0])) return {ok:false,error:"Include the part of speech, e.g. N- ----NSM-."};
     pos = "V-";
     code = parts[0];
   } else {
     return { ok: false, error: "Expected MorphGNT format like `V- -APPGSM-` or `V- 3AMI-S--`." };
   }
 
+  if (parts.length > 2 || !Object.hasOwn(G_POS,pos) ||
+      !/^[123-][PIFAXY-][AMP-][IDSONP-][NGDAV-][SP-][MFN-][CS-]$/.test(code) ||
+      (pos === "V-" ? !/^(?:[123][PIFAXY][AMP][IDSO]-[SP]--|-[PIFAXY][AMP]N----|-[PIFAXY][AMP]P[NGDAV][SP][MFN]-)$/.test(code) : code.slice(1,4) !== "---")) {
+    return {ok:false,error:"Unrecognized MorphGNT tag. Check the source code and spacing."};
+  }
   const en = [G_POS[pos] ? G_POS[pos][0] : pos];
   const zh = [G_POS[pos] ? G_POS[pos][1] : pos];
   const caution = [];
@@ -239,6 +251,7 @@ export function decodeGreekMorph(rawCode) {
         zh.push(map[ch][1]);
       }
     }
+    if(code[7] !== "-"){en.push(code[7]==="C"?"Comparative":"Superlative");zh.push(code[7]==="C"?"比较级":"最高级")}
     if (t === "A") {
       caution.push("Carson Fallacy Guardrail: Do NOT mechanically preach the Aorist as 'once-for-all completed action.' Aorist marks perfective/summary aspect; time and punctiliar nuance depend on mood and context.");
     }
@@ -249,7 +262,7 @@ export function decodeGreekMorph(rawCode) {
   return { ok: true, language: "Koine Greek (MorphGNT)", en: en.join(" · "), zh: zh.join(" · "), caution };
 }
 
-const H_STEM = { q: ["Qal", "Qal 简单主动"], N: ["Niphal", "Niphal 被动/反身"], p: ["Piel", "Piel 加强主动"], P: ["Pual", "Pual 加强被动"], h: ["Hiphil", "Hiphil 使役主动"], H: ["Hophal", "Hophal 使役被动"], t: ["Hithpael", "Hithpael 反身"] };
+const H_STEM = { q: ["Qal", "Qal 简单主动"], N: ["Niphal", "Niphal 被动/反身"], p: ["Piel", "Piel"], P: ["Pual", "Pual"], h: ["Hiphil", "Hiphil 使役主动"], H: ["Hophal", "Hophal 使役被动"], t: ["Hithpael", "Hithpael 反身"] };
 const H_CONJ = { p: ["Perfect (Qatal)", "完成式 Qatal"], q: ["Weqatal", "连词完成式 Weqatal"], i: ["Imperfect (Yiqtol)", "未完成式 Yiqtol"], w: ["Wayyiqtol (Narrative)", "叙事连词未完成式 Wayyiqtol"], h: ["Cohortative", "劝勉式"], j: ["Jussive", "祈使式"], v: ["Imperative", "命令式"], r: ["Active Participle", "主动分词"], s: ["Passive Participle", "被动分词"], a: ["Infinitive Absolute", "绝对不定词"], c: ["Infinitive Construct", "附着不定词"] };
 const H_GEN = { m: ["Masc.", "阳性"], f: ["Fem.", "阴性"], b: ["Common", "通性"], c: ["Common", "通性"] };
 const H_NUM = { s: ["Sg.", "单数"], p: ["Pl.", "复数"], d: ["Dual", "双数"] };
@@ -259,7 +272,10 @@ export function decodeHebrewMorph(rawCode) {
   const s = (rawCode || "").trim();
   if (!s) return { ok: false, error: "Expected OSHM Hebrew code like `HC/Vqw3ms` or `HR/Ncmsc/Sp1cp`." };
   const body = (s.startsWith("H") || s.startsWith("A")) ? s.slice(1) : s;
-  const segs = body.split("/").filter(Boolean);
+  const segs = body.split("/");
+  if (s.startsWith("A") || !segs.every(x=> /^(?:C|R[d]?|T[adeijmnor]|V[qNpPhHt](?:[pqiwhjv][123][mfbc][spd]|[rs][mfbc][spd][acd]|[ac])|N(?:p|[cg][mfbc][spd][acd])|Sp[123][mfbc][spd])$/.test(x))) {
+    return {ok:false,error:"Unsupported or invalid tag. This decoder covers common Hebrew forms only."};
+  }
   const en = [], zh = [], caution = [];
 
   for (const seg of segs) {
@@ -285,7 +301,8 @@ export function decodeHebrewMorph(rawCode) {
       if (seg[1] === "p") {
         caution.push("IBHS Guardrail: Do not reduce Piel mechanically to 'intensive.' Check whether the root is factitive, resultative, denominative, or lexicalized in HALOT / IBHS.");
       }
-      for (const ch of seg.slice(3)) {
+      for (const [idx,ch] of [...seg.slice(3)].entries()) {
+        if ("rs".includes(seg[2]) && idx===2) {e.push(H_STATE[ch][0]);z.push(H_STATE[ch][1]);continue;}
         if ("123".includes(ch)) { e.push(`${ch}p`); z.push(`第${ch}人称`); }
         else if (H_GEN[ch]) { e.push(H_GEN[ch][0]); z.push(H_GEN[ch][1]); }
         else if (H_NUM[ch]) { e.push(H_NUM[ch][0]); z.push(H_NUM[ch][1]); }
