@@ -91,3 +91,28 @@ test("the published page imports this engine",async()=>{
  const page=readFileSync(new URL("../index.html",import.meta.url),"utf8");
  assert.match(page,/from "\.\/src\/citation_engine.js"/);assert.doesNotMatch(page,/const G_POS|const SERIES_MAP/);
 });
+
+import {readFileSync as readReview} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+const doc = readReview(new URL('../review.html', import.meta.url),'utf8');
+const {decision,parseRecord} = runInNewContext(doc.match(/<script id="rules">([\s\S]*?)<\/script>/)[1]+';({decision,parseRecord})');
+const complete={access:'read',passage:'Gen 44',claim:'a',source:'Test edition',locator:'v. 33',reviewer:'R',limits:'test',observation:'text',assessment:'support',role:'argue',checked:true};
+test('checked catalog entries never count as source review',()=>assert.equal(decision({...complete,access:'catalog'}),'catalog'));
+test('missing or conflicting evidence stays open',()=>{
+  assert.equal(decision({...complete,locator:' '}),'missing');
+  for (const role of ['report','rebut'])assert.equal(decision({...complete,role}),'conflict');
+  assert.equal(decision({...complete,checked:false}),'pending');
+  assert.equal(decision(complete),'recorded');
+});
+test('imports discard confirmation and reject invalid fields',()=>{
+ const fields=[{name:'claim',maxLength:8},{name:'checked',type:'checkbox'}];
+ const record={format:'abide-note-1',values:complete};
+ assert.equal(parseRecord(record,fields).checked,undefined);
+ assert.throws(()=>parseRecord({...record,values:{claim:'123456789'}},fields));
+ assert.throws(()=>parseRecord({format:'other'},fields));
+});
+test('review form is offline and linked from Lab',()=>{
+ assert.doesNotMatch(doc,/\b(fetch|XMLHttpRequest|sendBeacon|localStorage|sessionStorage)\b|<script src/);
+ assert.match(doc,/default-src 'none'/);
+ assert.match(readReview(new URL('../index.html',import.meta.url),'utf8'),/href="review.html"/);
+});

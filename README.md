@@ -12,7 +12,9 @@
 
 ---
 
-## Included Utilities (100% Client-Side, Zero Tracking)
+## Included utilities
+
+[Source review worksheet](review.html) runs without a server. The reviewer supplies the assessment. Local JSON imports always reopen as drafts. Never commit completed records or third-party content.
 
 1. **Turabian 9th & SBL 2nd Edition Citation Generator**
    - Built specifically for theological scholarship: major commentary series (**NICNT, NICOT, BECNT, WBC, ZECNT, PNTC, NIGTC, TOTC, TNTC, NAC, ICC**), lexicons (**BDAG, HALOT**), and theological journals (**BibSac, JETS, WTJ**).

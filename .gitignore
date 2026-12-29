@@ -2,3 +2,18 @@ node_modules/
 .DS_Store
 .env
 dist/
+
+# Local research and credentials
+.env.*
+!.env.example
+*.local.json
+*.sqlite*
+*.db*
+*.csv
+*.epub
+*.pdf
+*.docx
+*.pem
+Abide-note-*
+private/
+backups/

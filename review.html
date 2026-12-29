@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer"><title>引文复核 · Source review | Abide Research</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6ef;color:#173348;font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+header,main,footer{max-width:1130px;margin:auto;padding:0 28px}header{display:flex;align-items:center;justify-content:space-between;padding-block:19px;border-bottom:1px solid #d3d8d6;gap:14px;flex-wrap:wrap}
+a{color:inherit;text-underline-offset:4px}header a{font:600 22px Georgia,serif;text-decoration:none}h1,h2{font-family:Georgia,"Songti SC",serif;line-height:1.32}h1{font-size:clamp(29px,4vw,45px);margin:9px 0}h2{font-size:23px;margin:0 0 16px}.intro{margin:36px 0 26px}.intro p{color:#465c68;margin:10px 0;max-width:820px}
+.k{font-weight:650;font-size:12px;color:#84602a;letter-spacing:.13em}button,.load{border:1px solid #b8c4c7;border-radius:6px;background:white;color:#16394a;padding:10px 14px;font:600 14px/1.55 inherit;cursor:pointer;min-height:42px}
+button,.load{font-family:inherit;font-size:14px;font-weight:600}button:hover,.load:hover{background:#f8ecd4}.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start;margin:24px 0}
+section,aside{padding:clamp(18px,2.7vw,32px);border-radius:9px}section{background:white;border:1px solid #d7dddd}aside{background:#153244;color:#fcfbf4;border-top:4px solid #b8914e;position:sticky;top:14px}aside h2{margin:10px 0 18px;font-size:26px}aside .k{color:#f2d8a3}
+label{display:block;font-weight:600;font-size:14px}input,select,textarea{display:block;margin:5px 0 16px;padding:10px;border:1px solid #b9c7ca;border-radius:5px;width:100%;background:#fcfcfa;color:inherit;font:400 16px/1.55 inherit;font-family:inherit;font-size:16px;line-height:1.55;min-width:0}textarea{resize:vertical}.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}.pair>*{min-width:0}.check{display:flex;gap:9px;align-items:flex-start;margin-top:12px;font-weight:500}.check input{width:18px;height:18px;flex:none;margin:3px 0;accent-color:#1e535e}
+hr{border:0;border-top:1px solid #d4d9d8;margin:22px 0}#status{background:#23475a;border-left:3px solid #e3bf7e;padding:12px 15px;margin:16px 0}#summary{white-space:pre-wrap;overflow-wrap:anywhere;max-height:37vh;overflow:auto;line-height:1.8;font-size:15px;margin-bottom:20px}.hint,footer{font-size:14px;color:#516673}aside p{font-size:14px;color:#d8e3e8}.gold{background:#f6dcaa;border-color:#f6dcaa}footer{padding-bottom:40px}#message{color:#853c1c;font-weight:600}*:focus-visible{outline:3px solid #bc7e26;outline-offset:3px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}aside{position:static}header,main,footer{padding-inline:16px}.intro{margin:24px 0}.pair{grid-template-columns:1fr;gap:0}#summary{max-height:none}header a{font-size:19px}}
+@media print{header,.intro,.tools,section,footer,aside p{display:none}aside{position:static;color:#12293a;background:white}aside .k{color:#60451f}.grid{display:block}#summary{max-height:none;overflow:visible}#status{border:1px solid;background:white}}
+</style></head>
+<body><header><a href="https://abideresearch.pages.dev/" target="_blank" rel="noopener">Abide Research</a><button id="language" type="button">English</button></header>
+<main><div class="intro"><div class="k">ABIDE LAB　 /　 SOURCE REVIEW</div><h1 data-en="Does the source support the claim?">原文支持这句话吗？</h1>
+<p data-en="Check one claim against a specific edition. Record your own reasoning. This worksheet sends nothing and forgets the draft when the tab closes. Save a local file to continue later.">每次核对一句话、一个版本。请用自己的话记录判断。表单不会发送内容，关页后不保留草稿。可保存到本机，下次接着核对。</p></div>
+<div class="tools"><button id="example" data-en="Try Genesis 44">试填创世记 44</button><button id="example2" data-en="Try Romans 9">试填罗马书 9</button><button id="load" data-en="Open local record">打开本地记录</button><input type="file" id="file" accept=".json" style="display:none"><button id="reset" data-en="Clear">清空</button></div><div id="message" role="status"></div>
+<div class="grid"><section><h2 data-en="01　Claim & source">01　论断与出处</h2>
+<form id="record" autocomplete="off" onsubmit="return false">
+<label><span data-en="Passage">经文范围</span><input name="passage" maxlength="160" placeholder="Gen 44:18–34"></label>
+<label><span data-en="Claim to check">待核说法</span><textarea name="claim" rows="3" maxlength="3000" dir="auto"></textarea></label>
+<label><span data-en="Source and edition">来源、作者与具体版本</span><input name="source" maxlength="600"></label>
+<div class="pair"><label><span data-en="Source access">资料类型</span><select name="access"><option value="catalog" data-en="Catalog entry only">只有书目</option><option value="read" data-en="Reading only">限人工查阅</option><option value="local" data-en="Local use permitted">允许本地使用</option><option value="open" data-en="Open license or own work">开放许可或原创</option></select></label>
+<label><span data-en="Page, verse or section">印刷页、经节或稳定段落</span><input name="locator" maxlength="300"></label></div>
+<label><span data-en="Source observation in your words">原文观察，用自己的话概括</span><textarea name="observation" rows="3" maxlength="3000" dir="auto"></textarea></label>
+<p class="hint" data-en="Do not paste licensed text, private details or scans. A PDF file position may differ from the printed page.">请勿粘贴受限书页、摘录或私人资料。PDF 文件页序可能与印刷页码不同。</p>
+<hr><h2 data-en="02　Interpretation & review">02　解释与复核</h2>
+<div class="pair"><label><span data-en="Author’s role here">作者在此处的做法</span><select name="role"><option value="unknown" data-en="Undetermined">尚未确定</option><option value="argue" data-en="Asserts">陈述自己的观点</option><option value="report" data-en="Reports a view">转述他人</option><option value="rebut" data-en="Rejects a view">反驳该观点</option><option value="narrate" data-en="Narrates or quotes">叙事或引述人物</option></select></label>
+<label><span data-en="Your assessment">你对证据的判断</span><select name="assessment"><option value="unknown" data-en="Unverified">无法核实</option><option value="support" data-en="Direct support">直接支持</option><option value="partial" data-en="Qualified support">部分支持</option><option value="infer" data-en="Inference">合理推论</option><option value="mention" data-en="Mention only">仅仅提及</option><option value="oppose" data-en="Contradicts">与原文相反</option></select></label></div>
+<label><span data-en="Counterevidence or limits">反证、其他解释或限制</span><textarea name="limits" rows="3" maxlength="2500"></textarea></label>
+<label><span data-en="Suggested wording">建议改写</span><textarea name="revision" rows="3" maxlength="2500"></textarea></label>
+<label><span data-en="Reviewer initials or alias">复核人代号</span><input name="reviewer" maxlength="70"></label>
+<label class="check"><input type="checkbox" name="checked"><span data-en="I checked this version against the source in context. Editing any field reopens the review.">我已回到该版本的原文，连同上下文核对过本条记录。修改任一字段后需要重新确认。</span></label></form></section>
+<aside><div class="k">REVIEW NOTE　 /　 01</div><h2 data-en="Your review note">复核记录</h2><div role="status" id="status"></div><div id="summary" tabindex="0"></div>
+<div class="tools"><button class="gold" id="export" data-en="Save JSON">保存 JSON</button><button id="text" data-en="Save text">保存文字稿</button><button id="print" data-en="Print">打印</button></div>
+<p data-en="Private working notes. The reviewer supplies the judgment. No AI, factual certification or publication permission is implied.">仅供私人研究。结论由复核人填写，工具不调用模型，不为正确性背书，也不授予发布权限。</p></aside></div>
+</main><footer>Abide Research　/　<a href="https://abideresearch.pages.dev/explorer" target="_blank" rel="noopener" data-en="Open the language explorer">查看原文研读</a></footer>
+<script id="rules">
+function decision(x){
+ if(x.access==='catalog')return 'catalog';
+ if(!['passage','claim','source','locator','observation','limits','reviewer'].every(k=>x[k]?.trim())||x.role==='unknown'||x.assessment==='unknown')return 'missing';
+ if(x.assessment==='support'&&['report','rebut'].includes(x.role))return 'conflict';
+ return x.checked===true?'recorded':'pending';
+}
+function parseRecord(data,fields){
+ if(data?.format!=='abide-note-1'||!data.values)throw Error();
+ const result={};
+ for(const f of fields){
+  if(f.type==='checkbox')continue;
+  const v=data.values[f.name];
+  if(typeof v!=='string'||(f.options?!Array.from(f.options).some(o=>o.value===v):v.length>f.maxLength))throw Error();
+  result[f.name]=v;
+ }
+ return result;
+}
+</script>
+<script>
+const $=id=>document.getElementById(id),form=$('record'),fields=Array.from(form.elements),check=form.elements.namedItem('checked');
+let en=navigator.language?.startsWith('en')===true,dirty=false;
+const trans=(zh,eng)=>en?eng:zh;
+const read=()=>Object.fromEntries(fields.map(f=>[f.name,f.type==='checkbox'?f.checked:f.value]));
+const hints={
+ catalog:['仅有书目，需查阅正文。','Catalog only. Read the source first.'],
+ missing:['待核实。补齐经文、论断、版本、位置、观察、作者角色、判断、限制和复核人。','Pending. Complete all fields except suggested wording.'],
+ conflict:['作者在转述或反驳。请重新检查“直接支持”的判断。','A report or rebuttal needs another look before marking direct support.'],
+ pending:['请回到原书，核对上下文后再勾选。','Read the surrounding context and confirm below.'],
+ recorded:['已记录人工复核。此状态仅适用于当前文字。','Human review recorded for this wording.']
+};
+function refresh(){
+ const x=read(),state=decision(x);
+ if(!['pending','recorded'].includes(state))check.checked=false;
+ $('status').textContent=hints[state][+en];
+ $('summary').textContent=fields.filter(f=>f!==check&&f.value.trim()).map(f=>f.closest('label').querySelector('span').textContent+'\n'+(f.options?f.selectedOptions[0].textContent:f.value)).join('\n\n');
+}
+function lang(){
+ document.documentElement.lang=en?'en':'zh-Hans';
+ document.querySelectorAll('[data-en]').forEach(el=>{el.dataset.zh??=el.textContent;el.textContent=en?el.dataset.en:el.dataset.zh});
+ $('language').textContent=en?'简体中文':'English';refresh();
+}
+function replaceEntry(values,edited=true){
+ if(dirty&&!confirm(trans('替换当前未保存的记录？','Replace the current unsaved record?')))return;
+ form.reset();for(const [key,value] of Object.entries(values))form.elements.namedItem(key).value=value;
+ check.checked=false;dirty=edited;$('message').textContent='';refresh();
+}
+$('example').onclick=()=>replaceEntry({passage:'Gen 44:18–34',claim:trans('犹大请求代替便雅悯留下为奴。','Judah asks to stay as a slave in Benjamin’s place.'),locator:'Gen 44:33',role:'narrate'});
+$('example2').onclick=()=>replaceEntry({passage:'Rom 9:10–13 · Gen 25:23',claim:trans('罗 9:12 单独就能决定以扫个人的永恒结局。','Romans 9:12 alone settles Esau’s eternal destiny.'),locator:'Rom 9:12',role:'report'});
+$('language').onclick=()=>{en=!en;lang()};
+form.oninput=e=>{dirty=true;$('message').textContent='';if(e.target!==check)check.checked=false;refresh()};
+$('reset').onclick=()=>replaceEntry({},false);
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{if(f.size>150000)throw Error();replaceEntry(parseRecord(JSON.parse(await f.text()),fields))}
+ catch{$('message').textContent=trans('文件无效，原记录已保留。','Invalid file. Original record retained.')}
+ finally{e.target.value=''}
+};
+function save(json){
+ const data=json?JSON.stringify({format:'abide-note-1',saved:new Date().toISOString(),state:decision(read()),values:read()},null,2):'Abide Research  /  '+new Date().toISOString()+'\n'+$('status').textContent+'\n\n'+$('summary').textContent;
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:json?'application/json':'text/plain;charset=utf-8'}));a.download='Abide-note-'+Date.now()+(json?'.json':'.txt');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+ if(json)dirty=false;
+ $('message').textContent=trans('请检查下载目录。重新打开记录时需复核。','Check your downloads. Reopened records require fresh review.');
+}
+$('export').onclick=()=>save(true);$('text').onclick=()=>save(false);$('print').onclick=()=>window.print();lang();
+</script></body></html>
