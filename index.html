@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Abide Lab — Free Seminary Citation (Turabian 9th / SBL 2nd) &amp; Biblical Morphology Toolkit</title>
+  <meta name="description" content="Free zero-login toolkit for pastors, seminary students, and biblical researchers: Turabian 9th & SBL 2nd Edition commentary/lexicon citation generator, Greek/Hebrew morphology decoder, and AI hallucination pre-flight checklist." />
+  <style>
+    :root {
+      --navy-950: #0A1628;
+      --navy-900: #0E1E38;
+      --navy-800: #183056;
+      --gold-600: #9E7B34;
+      --gold-500: #C9A458;
+      --gold-100: #FAF5E8;
+      --paper: #F7F6F2;
+      --card: #FFFFFF;
+      --border: #E2DFD6;
+      --ink-900: #162032;
+      --ink-700: #3E4C61;
+      --ink-500: #6B778C;
+      --green-700: #166534;
+      --green-100: #DCFCE7;
+      --amber-800: #92400E;
+      --amber-100: #FEF3C7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--paper);
+      color: var(--ink-900);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    .serif { font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif; }
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 1.25rem; }
+
+    /* Header */
+    header {
+      background: var(--navy-900);
+      color: #fff;
+      border-bottom: 2px solid var(--gold-500);
+      padding: 0.85rem 0;
+    }
+    .nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 0.6rem; text-decoration: none; color: #fff; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 8px;
+      background: linear-gradient(135deg, #172E52, #0A1628);
+      border: 1.5px solid var(--gold-500);
+      display: grid; place-items: center;
+      font-family: "Palatino Linotype", Georgia, serif;
+      font-weight: 700; color: var(--gold-500); font-size: 1rem;
+    }
+    .brand-title { font-weight: 700; letter-spacing: 0.04em; font-size: 0.98rem; }
+    .brand-sub { font-size: 0.72rem; color: #CBD5E1; display: block; }
+    .nav-links { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; font-size: 0.84rem; }
+    .nav-links a { color: #E2E8F0; text-decoration: none; font-weight: 500; }
+    .nav-links a:hover { color: var(--gold-500); }
+    .lang-pill {
+      display: inline-flex; background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.18); border-radius: 999px; overflow: hidden;
+    }
+    .lang-pill button {
+      border: none; background: transparent; color: #CBD5E1;
+      padding: 0.24rem 0.62rem; font-size: 0.76rem; font-weight: 600; cursor: pointer;
+    }
+    .lang-pill button.active { background: var(--gold-500); color: var(--navy-950); }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(180deg, var(--navy-900) 0%, #13284A 100%);
+      color: #fff;
+      padding: 2.4rem 0 2.1rem;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.74rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--gold-500); margin-bottom: 0.55rem;
+    }
+    .hero h1 { font-size: clamp(1.55rem, 3vw, 2.25rem); line-height: 1.22; margin-bottom: 0.65rem; font-weight: 700; }
+    .hero p { max-width: 740px; color: #D7E0EE; font-size: 0.96rem; }
+
+    /* Tabs */
+    .tabs-bar {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 20;
+    }
+    .tabs-inner { display: flex; gap: 0.45rem; padding: 0.65rem 0; flex-wrap: wrap; }
+    .tab-btn {
+      border: 1px solid var(--border); background: #fff; color: var(--ink-700);
+      padding: 0.5rem 0.95rem; border-radius: 8px; font-size: 0.88rem; font-weight: 600;
+      cursor: pointer; transition: all 0.14s;
+    }
+    .tab-btn.active { background: var(--navy-900); color: #fff; border-color: var(--navy-900); }
+    .tab-btn:hover:not(.active) { background: var(--gold-100); border-color: var(--gold-500); }
+
+    /* Main Panel */
+    main { padding: 1.5rem 0 3rem; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .grid-2 { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 1.15rem; align-items: start; }
+    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.15rem 1.25rem;
+      box-shadow: 0 2px 10px rgba(14,30,56,0.04);
+    }
+    .card h2 { font-size: 1.04rem; color: var(--navy-900); margin-bottom: 0.75rem; }
+    .preset-row { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.9rem; }
+    .chip {
+      font-size: 0.76rem; padding: 0.25rem 0.6rem; border-radius: 999px;
+      background: var(--gold-100); color: #5C4311; border: 1px solid #E5CFA0;
+      cursor: pointer; font-weight: 600;
+    }
+    .chip:hover { background: var(--gold-500); color: var(--navy-950); }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; }
+    .form-grid .full { grid-column: 1 / -1; }
+    @media (max-width: 560px) { .form-grid { grid-template-columns: 1fr; } }
+    label.field-lbl { display: block; font-size: 0.77rem; font-weight: 700; color: var(--ink-700); margin-bottom: 0.22rem; }
+    input, select, textarea {
+      width: 100%; border: 1px solid var(--border); border-radius: 7px;
+      padding: 0.48rem 0.65rem; font-size: 0.88rem; color: var(--ink-900);
+      background: #fff; font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--gold-600); box-shadow: 0 0 0 2px rgba(201,164,88,0.22);
+    }
+
+    .btn {
+      border: 1px solid var(--border); background: #fff; color: var(--ink-900);
+      padding: 0.45rem 0.85rem; border-radius: 7px; font-size: 0.84rem; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none;
+    }
+    .btn:hover { border-color: var(--navy-900); background: #F8FAFC; }
+    .btn-gold { background: var(--gold-500); border-color: var(--gold-500); color: var(--navy-950); }
+    .btn-gold:hover { background: #D8B468; }
+    .btn-navy { background: var(--navy-900); border-color: var(--navy-900); color: #fff; }
+    .btn-navy:hover { background: var(--navy-800); }
+    .btn-sm { padding: 0.25rem 0.58rem; font-size: 0.76rem; }
+
+    .out-block {
+      border: 1px solid var(--border); border-radius: 9px; padding: 0.75rem 0.85rem;
+      margin-bottom: 0.7rem; background: #FCFBF8;
+    }
+    .out-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;
+      margin-bottom: 0.35rem; font-size: 0.76rem; font-weight: 700; color: var(--gold-600);
+      text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .out-text { font-size: 0.9rem; color: var(--ink-900); word-break: break-word; }
+
+    .guardrail {
+      background: var(--amber-100); border: 1px solid #FCD34D; border-left: 3.5px solid #D97706;
+      color: var(--amber-800); padding: 0.65rem 0.8rem; border-radius: 8px;
+      font-size: 0.84rem; margin-top: 0.65rem;
+    }
+    .check-item {
+      display: flex; gap: 0.65rem; align-items: flex-start;
+      padding: 0.65rem 0.75rem; border: 1px solid var(--border); border-radius: 9px;
+      margin-bottom: 0.55rem; background: #fff; cursor: pointer;
+    }
+    .check-item input[type="checkbox"] { width: 18px; height: 18px; margin-top: 0.15rem; flex-shrink: 0; accent-color: var(--navy-900); }
+    .score-pill {
+      display: inline-block; padding: 0.28rem 0.75rem; border-radius: 999px;
+      font-size: 0.84rem; font-weight: 700; background: var(--navy-900); color: var(--gold-500);
+    }
+
+    /* Ecosystem CTA Banner */
+    .cta-banner {
+      margin-top: 2rem;
+      background: linear-gradient(135deg, var(--navy-950), var(--navy-800));
+      color: #fff;
+      border-radius: 14px;
+      padding: 1.4rem 1.5rem;
+      border: 1px solid rgba(201,164,88,0.45);
+      display: flex; justify-content: space-between; align-items: center; gap: 1.2rem; flex-wrap: wrap;
+    }
+    .cta-banner h3 { font-size: 1.08rem; color: var(--gold-500); margin-bottom: 0.3rem; }
+    .cta-banner p { font-size: 0.88rem; color: #DCE5F2; max-width: 620px; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.4rem 0 2.2rem;
+      font-size: 0.8rem; color: var(--ink-500);
+    }
+    .footer-row { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    footer a { color: var(--navy-800); font-weight: 600; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    .toast {
+      position: fixed; bottom: 1.2rem; right: 1.2rem;
+      background: var(--navy-900); color: #fff; border: 1px solid var(--gold-500);
+      padding: 0.55rem 0.95rem; border-radius: 8px; font-size: 0.84rem;
+      display: none; z-index: 99; box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-row">
+      <a class="brand" href="https://abideresearch.pages.dev" target="_blank" rel="noopener">
+        <div class="brand-mark">A</div>
+        <div>
+          <span class="brand-title">ABIDE LAB</span>
+          <span class="brand-sub">Free Seminary Citation &amp; Biblical Language Utilities</span>
+        </div>
+      </a>
+      <div class="nav-links">
+        <a href="https://abideresearch.pages.dev/explorer" target="_blank" rel="noopener">Hebrew/Greek Explorer ↗</a>
+        <a href="https://abideresearch.pages.dev/samples/romans-1-1-7" target="_blank" rel="noopener">Romans 1:1–7 Dossier ↗</a>
+        <a href="https://github.com/abideresearch" target="_blank" rel="noopener">GitHub ↗</a>
+        <div class="lang-pill" aria-label="Language">
+          <button class="active" onclick="setLang('en', this)">EN</button>
+          <button onclick="setLang('zh', this)">中文</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <div class="eyebrow" data-en="Abide Research · Free Public Seminary Utilities" data-zh="Abide Research · 免费神学研究与原文小工具">Abide Research · Free Public Seminary Utilities</div>
+      <h1 data-en="Turabian 9th &amp; SBL 2nd Citation Generator + Biblical Morphology Decoder" data-zh="Turabian 第 9 版 / SBL 第 2 版神学脚注生成器 ＋ 希伯来/希腊文词法解码器">Turabian 9th &amp; SBL 2nd Citation Generator + Biblical Morphology Decoder</h1>
+      <p data-en="Zero login, zero AI hallucinations, runs 100% in your browser. Built for seminary students, preaching pastors, and bilingual researchers working in Genesis, Romans, and classical biblical texts." data-zh="免登录、零 AI 幻觉、100% 浏览器本地运行。专为神学生、讲台牧者与中英双语释经研究者打造：一键生成规范注释书/词典学术脚注、解码希腊文/希伯来文形态代码，并在交稿前自检 AI 释经谬误。">Zero login, zero AI hallucinations, runs 100% in your browser. Built for seminary students, preaching pastors, and bilingual researchers working in Genesis, Romans, and classical biblical texts.</p>
+    </div>
+  </section>
+
+  <nav class="tabs-bar">
+    <div class="container tabs-inner">
+      <button class="tab-btn active" onclick="switchTab('cite', this)" data-en="1. Turabian 9th / SBL Citation Generator" data-zh="1. Turabian 9th / SBL 神学脚注生成器">1. Turabian 9th / SBL Citation Generator</button>
+      <button class="tab-btn" onclick="switchTab('morph', this)" data-en="2. Greek / Hebrew Morphology Decoder" data-zh="2. 希伯来 / 希腊文词法解码器">2. Greek / Hebrew Morphology Decoder</button>
+      <button class="tab-btn" onclick="switchTab('audit', this)" data-en="3. AI Exegesis Anti-Hallucination Checklist" data-zh="3. AI 释经防幻觉出稿自检清单">3. AI Exegesis Anti-Hallucination Checklist</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: CITATION GENERATOR -->
+    <section class="panel active" id="panel-cite">
+      <div class="grid-2">
+        <div class="card">
+          <h2 data-en="Source Details (One-Click Seminary Presets)" data-zh="填写出处信息（支持一键加载神学院经典样板）">Source Details (One-Click Seminary Presets)</h2>
+          <div class="preset-row">
+            <button class="chip" onclick="loadPreset('moo')">Moo (NICNT Romans)</button>
+            <button class="chip" onclick="loadPreset('wenham')">Wenham (WBC Genesis)</button>
+            <button class="chip" onclick="loadPreset('bdag')">BDAG 3rd ed. (Lexicon)</button>
+            <button class="chip" onclick="loadPreset('bibsac')">BibSac (Journal)</button>
+            <button class="chip" onclick="loadPreset('grudem')">Grudem 2020 (Monograph)</button>
+          </div>
+          <div class="form-grid">
+            <div>
+              <label class="field-lbl">Source Type / 文献类型</label>
+              <select id="cType" onchange="updateCitation()">
+                <option value="commentary">Commentary Series / 圣经注释系列</option>
+                <option value="monograph">Book / Monograph / 专著</option>
+                <option value="lexicon">Lexicon (BDAG / HALOT) / 原文词典</option>
+                <option value="journal">Journal (BibSac / JETS) / 神学期刊</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-lbl">Commentary Series / 注释系列</label>
+              <select id="cSeries" onchange="updateCitation()">
+                <option value="NICNT">NICNT — New Intl. Comm. on the NT</option>
+                <option value="NICOT">NICOT — New Intl. Comm. on the OT</option>
+                <option value="BECNT">BECNT — Baker Exegetical Comm. NT</option>
+                <option value="WBC">WBC — Word Biblical Commentary</option>
+                <option value="ZECNT">ZECNT — Zondervan Exegetical NT</option>
+                <option value="PNTC">PNTC — Pillar NT Commentary</option>
+                <option value="NIGTC">NIGTC — New Intl. Greek Testament</option>
+                <option value="TOTC">TOTC — Tyndale OT Commentaries</option>
+                <option value="TNTC">TNTC — Tyndale NT Commentaries</option>
+                <option value="NAC">NAC — New American Commentary</option>
+                <option value="ICC">ICC — International Critical Comm.</option>
+                <option value="NONE">None / Monograph / 无系列</option>
+              </select>
+            </div>
+            <div class="full">
+              <label class="field-lbl">Author / Editor (First Last) / 作者</label>
+              <input id="cAuthor" value="Douglas J. Moo" oninput="updateCitation()" />
+            </div>
+            <div class="full">
+              <label class="field-lbl">Full Title / 书名或文章标题</label>
+              <input id="cTitle" value="The Letter to the Romans" oninput="updateCitation()" />
+            </div>
+            <div>
+              <label class="field-lbl">Short Title / 简短书名 (或 BDAG)</label>
+              <input id="cShort" value="Romans" oninput="updateCitation()" />
+            </div>
+            <div>
+              <label class="field-lbl">Edition / 版次 (如 2nd ed.)</label>
+              <input id="cEdition" value="2nd ed." oninput="updateCitation()" />
+            </div>
+            <div>
+              <label class="field-lbl">City / 出版地</label>
+              <input id="cCity" value="Grand Rapids" oninput="updateCitation()" />
+            </div>
+            <div>
+              <label class="field-lbl">Publisher / 出版社</label>
+              <input id="cPub" value="Eerdmans" oninput="updateCitation()" />
+            </div>
+            <div>
+              <label class="field-lbl">Year / 年份</label>
+              <input id="cYear" value="2018" oninput="updateCitation()" />
+            </div>
+            <div>
+              <label class="field-lbl">Pages / 页码 (如 52–54)</label>
+              <input id="cPages" value="52–54" oninput="updateCitation()" />
+            </div>
+            <div>
+              <label class="field-lbl">Vol. / Issue (Series or Journal) / 卷号</label>
+              <input id="cVol" value="" placeholder="e.g., 1 or 178" oninput="updateCitation()" />
+            </div>
+            <div>
+              <label class="field-lbl">Lexicon Lemma / Journal Name / 词条或刊名</label>
+              <input id="cExtra" value="" placeholder="e.g., ὁρίζω or BibSac" oninput="updateCitation()" />
+            </div>
+          </div>
+
+          <hr style="border:none; border-top:1px dashed var(--border); margin:1rem 0;" />
+          <label class="field-lbl">DTS Chinese Scripture Formatter / 中文神学院正文引经转换（如 Romans 1:4 → 罗马书一章4节）</label>
+          <div style="display:flex; gap:0.45rem; align-items:center;">
+            <input id="zhScriptureIn" value="Romans 1:4" placeholder="e.g. Gen 1:26-28 or Eph 2:14-18" oninput="updateZhScripture()" />
+            <button class="btn btn-gold btn-sm" onclick="copyById('zhScriptureOut', 'DTS Chinese Scripture')">Copy</button>
+          </div>
+          <div id="zhScriptureOut" style="margin-top:0.4rem; font-weight:700; color:var(--navy-900); font-size:0.94rem;">罗马书一章4节</div>
+        </div>
+
+        <div class="card">
+          <h2 data-en="Instant Formatted Outputs" data-zh="实时学术格式输出（点击一键复制）">Instant Formatted Outputs</h2>
+          <div class="out-block">
+            <div class="out-head">
+              <span>Turabian 9th — First Full Footnote</span>
+              <button class="btn btn-gold btn-sm" onclick="copyOut('turFull')">Copy</button>
+            </div>
+            <div class="out-text serif" id="outTurFull"></div>
+          </div>
+          <div class="out-block">
+            <div class="out-head">
+              <span>Turabian 9th — Subsequent Short Note</span>
+              <button class="btn btn-sm" onclick="copyOut('turShort')">Copy</button>
+            </div>
+            <div class="out-text serif" id="outTurShort"></div>
+          </div>
+          <div class="out-block">
+            <div class="out-head">
+              <span>Turabian 9th — Bibliography Entry</span>
+              <button class="btn btn-sm" onclick="copyOut('turBib')">Copy</button>
+            </div>
+            <div class="out-text serif" id="outTurBib"></div>
+          </div>
+          <div class="out-block">
+            <div class="out-head">
+              <span>SBL 2nd Edition — Footnote (with Series Abbr.)</span>
+              <button class="btn btn-navy btn-sm" onclick="copyOut('sblNote')">Copy</button>
+            </div>
+            <div class="out-text serif" id="outSblNote"></div>
+          </div>
+          <div class="out-block">
+            <div class="out-head">
+              <span>SBL 2nd Edition — Bibliography</span>
+              <button class="btn btn-sm" onclick="copyOut('sblBib')">Copy</button>
+            </div>
+            <div class="out-text serif" id="outSblBib"></div>
+          </div>
+          <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-top:0.6rem;">
+            <button class="btn btn-navy btn-sm" onclick="addToFootnoteQueue()">➕ Add to Footnote Batch (Blank-Line Spaced)</button>
+            <button class="btn btn-sm" onclick="copyFootnoteQueue()">📋 Copy All Batched Footnotes (<span id="queueCnt">0</span>)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MORPHOLOGY DECODER -->
+    <section class="panel" id="panel-morph">
+      <div class="grid-2">
+        <div class="card">
+          <h2 data-en="Decode MorphGNT (Greek) or OSHM (Hebrew) Tag" data-zh="输入或点选希腊文 MorphGNT / 希伯来文 OSHM 形态代码">Decode MorphGNT (Greek) or OSHM (Hebrew) Tag</h2>
+          <div class="preset-row">
+            <button class="chip serif" onclick="setMorph('V- -APPGSM-', 'ὁρισθέντος (Rom 1:4)')">ὁρισθέντος · V- -APPGSM-</button>
+            <button class="chip serif" onclick="setMorph('V- -XPPNSM-', 'ἀφωρισμένος (Rom 1:1)')">ἀφωρισμένος · V- -XPPNSM-</button>
+            <button class="chip serif" onclick="setMorph('V- 3AMI-S--', 'προεπηγγείλατο (Rom 1:2)')">προεπηγγείλατο · V- 3AMI-S--</button>
+            <button class="chip serif" onclick="setMorph('HC/Vqw3ms', 'וַיֹּאמֶר (Gen 1:26)')">וַיֹּאמֶר · HC/Vqw3ms</button>
+            <button class="chip serif" onclick="setMorph('HR/Ncmsc/Sp1cp', 'בְּצַלְמֵנוּ (Gen 1:26)')">בְּצַלְמֵנוּ · HR/Ncmsc/Sp1cp</button>
+            <button class="chip serif" onclick="setMorph('HVqh1cp', 'נַעֲשֶׂה (Gen 1:26)')">נַעֲשֶׂה · HVqh1cp</button>
+          </div>
+          <label class="field-lbl">Morphology Tag / 词法编码</label>
+          <input id="morphInput" value="V- -APPGSM-" oninput="updateMorph()" class="serif" style="font-size:1rem;" />
+          <div id="morphContext" style="margin-top:0.45rem; font-size:0.84rem; color:var(--ink-500);">Example: ὁρισθέντος (Rom 1:4)</div>
+          <div style="margin-top:1rem;">
+            <a class="btn btn-gold" href="https://abideresearch.pages.dev/explorer" target="_blank" rel="noopener">Open Full Verse-by-Verse Hebrew &amp; Greek Explorer ↗</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 data-en="Bilingual Grammatical Parsing &amp; Fallacy Guardrails" data-zh="中英双语词法解析与释经防谬误提示">Bilingual Grammatical Parsing &amp; Fallacy Guardrails</h2>
+          <div id="morphResult"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: AI HALLUCINATION PRE-FLIGHT CHECKLIST -->
+    <section class="panel" id="panel-audit">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap; margin-bottom:0.85rem;">
+          <h2 style="margin:0;" data-en="8-Point Seminary Pre-Flight Audit Before Publishing or Preaching AI-Assisted Research" data-zh="讲道与神学论文出稿前 8 项 AI 防幻觉自检清单">8-Point Seminary Pre-Flight Audit Before Publishing or Preaching AI-Assisted Research</h2>
+          <span class="score-pill" id="auditScore">0 / 8 Verified</span>
+        </div>
+        <div id="checklistWrap"></div>
+        <div style="display:flex; gap:0.55rem; flex-wrap:wrap; margin-top:0.9rem;">
+          <button class="btn btn-gold" onclick="copyAntiHallucinationPrompt()">📋 Copy Seminary Anti-Hallucination Audit Prompt (for Grok / Gemini / GPT)</button>
+          <a class="btn btn-navy" href="https://github.com/abideresearch/abide-workbench" target="_blank" rel="noopener">Inspect Python Audit Harness on GitHub ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ECOSYSTEM CTA -->
+    <section class="cta-banner">
+      <div>
+        <h3>Built by Abide Research — Zero-Hallucination Biblical Scholarship</h3>
+        <p>Explore our live interactive Romans 1 &amp; Genesis 1–3 morphological explorer, read our flagship page-verified bilingual Romans 1:1–7 dossier, or inspect our source-available Python workbench core on GitHub.</p>
+      </div>
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <a class="btn btn-gold" href="https://abideresearch.pages.dev/explorer" target="_blank" rel="noopener">Launch Explorer ↗</a>
+        <a class="btn" href="https://abideresearch.pages.dev" target="_blank" rel="noopener">Visit Abide Research ↗</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-row">
+      <div><strong>ABIDE LAB</strong> · Part of the <a href="https://abideresearch.pages.dev" target="_blank" rel="noopener">Abide Research</a> ecosystem · Zero cookies, zero tracking, runs locally in your browser.</div>
+      <div>
+        <a href="https://github.com/abideresearch/abide-lab" target="_blank" rel="noopener">Source Core (GitHub)</a> ·
+        <a href="https://github.com/abideresearch/abide-workbench" target="_blank" rel="noopener">Abide Workbench</a> ·
+        <a href="https://x.com/Wulala_An" target="_blank" rel="noopener">X / Updates</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Self-contained zero-dependency mirror of src/citation_engine.js for instant standalone deployment
+    const SERIES_MAP = {
+      NICNT: { full: "New International Commentary on the New Testament", sbl: "NICNT" },
+      NICOT: { full: "New International Commentary on the Old Testament", sbl: "NICOT" },
+      BECNT: { full: "Baker Exegetical Commentary on the New Testament", sbl: "BECNT" },
+      WBC: { full: "Word Biblical Commentary", sbl: "WBC" },
+      ZECNT: { full: "Zondervan Exegetical Commentary on the New Testament", sbl: "ZECNT" },
+      PNTC: { full: "Pillar New Testament Commentary", sbl: "PNTC" },
+      NIGTC: { full: "New International Greek Testament Commentary", sbl: "NIGTC" },
+      TOTC: { full: "Tyndale Old Testament Commentaries", sbl: "TOTC" },
+      TNTC: { full: "Tyndale New Testament Commentaries", sbl: "TNTC" },
+      NAC: { full: "New American Commentary", sbl: "NAC" },
+      ICC: { full: "International Critical Commentary", sbl: "ICC" },
+      NONE: { full: "", sbl: "" },
+    };
+
+    function authorToBib(authorNote) {
+      const clean = (authorNote || "").trim();
+      if (!clean || clean.includes(",")) return clean;
+      const parts = clean.split(/\s+/);
+      if (parts.length < 2) return clean;
+      const last = parts.pop();
+      return `${last}, ${parts.join(" ")}`;
+    }
+    function authorSurname(authorNote) {
+      const clean = (authorNote || "").trim();
+      if (!clean) return "";
+      if (clean.includes(",")) return clean.split(",")[0].trim();
+      const parts = clean.split(/\s+/);
+      return parts[parts.length - 1];
+    }
+
+    let LAST_OUT = {};
+    let FOOTNOTE_QUEUE = [];
+
+    function renderMdItalics(s) {
+      return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\*([^*]+)\*/g, "<em>$1</em>");
+    }
+
+    function updateCitation() {
+      const type = document.getElementById("cType").value;
+      const author = document.getElementById("cAuthor").value.trim();
+      const title = document.getElementById("cTitle").value.trim();
+      const shortTitle = document.getElementById("cShort").value.trim() || title;
+      const seriesCode = document.getElementById("cSeries").value;
+      const edition = document.getElementById("cEdition").value.trim();
+      const city = document.getElementById("cCity").value.trim();
+      const publisher = document.getElementById("cPub").value.trim();
+      const year = document.getElementById("cYear").value.trim();
+      const pages = document.getElementById("cPages").value.trim();
+      const vol = document.getElementById("cVol").value.trim();
+      const extra = document.getElementById("cExtra").value.trim();
+
+      const ser = SERIES_MAP[seriesCode] || SERIES_MAP.NONE;
+      const pubBlock = [city ? `${city}: ${publisher}` : publisher, year].filter(Boolean).join(", ");
+      const bibAuthor = authorToBib(author);
+      const surname = authorSurname(author);
+
+      let turFull, turShort, turBib, sblNote, sblBib;
+      if (type === "lexicon") {
+        const sv = extra ? `s.v. “${extra}”` : "";
+        const loc = [sv, pages ? `p. ${pages}` : ""].filter(Boolean).join(", ");
+        turFull = `${author}, *${title}*${edition ? `, ${edition}` : ""} (${pubBlock})${loc ? `, ${loc}` : ""}.`;
+        turShort = `${shortTitle}${loc ? `, ${loc}` : ""}.`;
+        turBib = `${bibAuthor}. *${title}*.${edition ? ` ${edition}.` : ""} ${pubBlock}.`;
+        sblNote = `${shortTitle}, ${sv || pages}${sv && pages ? `, ${pages}` : ""}.`.replace(/,\s*\./g, ".");
+        sblBib = turBib;
+      } else if (type === "journal") {
+        const jName = extra || "Bibliotheca Sacra";
+        turFull = `${author}, “${title},” *${jName}* ${vol} (${year})${pages ? `: ${pages}` : ""}.`;
+        turShort = `${surname}, “${shortTitle},” ${pages}.`.replace(/,\s*\./g, ".");
+        turBib = `${bibAuthor}. “${title}.” *${jName}* ${vol} (${year})${pages ? `: ${pages}` : ""}.`;
+        sblNote = turFull;
+        sblBib = turBib;
+      } else {
+        const turSer = (type === "commentary" && ser.full) ? `${ser.full}${vol ? ` ${vol}` : ""}` : "";
+        const sblSer = (type === "commentary" && ser.sbl) ? `${ser.sbl}${vol ? ` ${vol}` : ""}` : "";
+        const noteMeta = [edition, turSer].filter(Boolean).join(", ");
+        turFull = `${author}, *${title}*${noteMeta ? `, ${noteMeta}` : ""} (${pubBlock})${pages ? `, ${pages}` : ""}.`;
+        turShort = `${surname}, *${shortTitle}*${pages ? `, ${pages}` : ""}.`;
+        const bibMeta = [edition ? `${edition}.` : "", turSer ? `${turSer}.` : ""].filter(Boolean).join(" ");
+        turBib = `${bibAuthor}. *${title}*.${bibMeta ? ` ${bibMeta}` : ""} ${pubBlock}.`;
+        const sblMeta = [edition, sblSer].filter(Boolean).join(", ");
+        sblNote = `${author}, *${title}*${sblMeta ? `, ${sblMeta}` : ""} (${pubBlock})${pages ? `, ${pages}` : ""}.`;
+        const sblBibMeta = [edition ? `${edition}.` : "", sblSer ? `${sblSer}.` : ""].filter(Boolean).join(" ");
+        sblBib = `${bibAuthor}. *${title}*.${sblBibMeta ? ` ${sblBibMeta}` : ""} ${pubBlock}.`;
+      }
+
+      LAST_OUT = { turFull, turShort, turBib, sblNote, sblBib };
+      document.getElementById("outTurFull").innerHTML = renderMdItalics(turFull);
+      document.getElementById("outTurShort").innerHTML = renderMdItalics(turShort);
+      document.getElementById("outTurBib").innerHTML = renderMdItalics(turBib);
+      document.getElementById("outSblNote").innerHTML = renderMdItalics(sblNote);
+      document.getElementById("outSblBib").innerHTML = renderMdItalics(sblBib);
+    }
+
+    function loadPreset(name) {
+      const presets = {
+        moo: { type: "commentary", series: "NICNT", author: "Douglas J. Moo", title: "The Letter to the Romans", short: "Romans", edition: "2nd ed.", city: "Grand Rapids", pub: "Eerdmans", year: "2018", pages: "52–54", vol: "", extra: "" },
+        wenham: { type: "commentary", series: "WBC", author: "Gordon J. Wenham", title: "Genesis 1–15", short: "Genesis 1–15", edition: "", city: "Waco, TX", pub: "Word Books", year: "1987", pages: "27–32", vol: "1", extra: "" },
+        bdag: { type: "lexicon", series: "NONE", author: "Walter Bauer, Frederick William Danker, William F. Arndt, and F. Wilbur Gingrich", title: "A Greek-English Lexicon of the New Testament and Other Early Christian Literature", short: "BDAG", edition: "3rd ed.", city: "Chicago", pub: "University of Chicago Press", year: "2000", pages: "723", vol: "", extra: "ὁρίζω" },
+        bibsac: { type: "journal", series: "NONE", author: "Daniel B. Wallace", title: "The Semantics and Exegetical Significance of the Object-Complement Construction in the New Testament", short: "Object-Complement Construction", edition: "", city: "", pub: "", year: "1985", pages: "290–311", vol: "142", extra: "BibSac" },
+        grudem: { type: "monograph", series: "NONE", author: "Wayne A. Grudem", title: "Systematic Theology: An Introduction to Biblical Doctrine", short: "Systematic Theology", edition: "2nd ed.", city: "Grand Rapids", pub: "Zondervan Academic", year: "2020", pages: "548", vol: "", extra: "" },
+      };
+      const p = presets[name];
+      if (!p) return;
+      document.getElementById("cType").value = p.type;
+      document.getElementById("cSeries").value = p.series;
+      document.getElementById("cAuthor").value = p.author;
+      document.getElementById("cTitle").value = p.title;
+      document.getElementById("cShort").value = p.short;
+      document.getElementById("cEdition").value = p.edition;
+      document.getElementById("cCity").value = p.city;
+      document.getElementById("cPub").value = p.pub;
+      document.getElementById("cYear").value = p.year;
+      document.getElementById("cPages").value = p.pages;
+      document.getElementById("cVol").value = p.vol;
+      document.getElementById("cExtra").value = p.extra;
+      updateCitation();
+    }
+
+    const ZH_DIGITS = "零一二三四五六七八九";
+    function intToZh(n) {
+      const num = parseInt(n, 10);
+      if (!Number.isFinite(num) || num <= 0) return String(n);
+      if (num < 10) return ZH_DIGITS[num];
+      if (num < 20) return "十" + (num === 10 ? "" : ZH_DIGITS[num % 10]);
+      if (num < 100) { const t = Math.floor(num / 10), o = num % 10; return ZH_DIGITS[t] + "十" + (o === 0 ? "" : ZH_DIGITS[o]); }
+      const h = Math.floor(num / 100), r = num % 100;
+      if (r === 0) return ZH_DIGITS[h] + "百";
+      if (r < 10) return ZH_DIGITS[h] + "百零" + ZH_DIGITS[r];
+      if (r < 20) return ZH_DIGITS[h] + "百一十" + (r === 10 ? "" : ZH_DIGITS[r % 10]);
+      return ZH_DIGITS[h] + "百" + intToZh(r);
+    }
+    const BOOK_ZH = {
+      gen: "创世记", genesis: "创世记", "创世记": "创世记", "创": "创世记",
+      exod: "出埃及记", exodus: "出埃及记", lev: "利未记", num: "民数记", deut: "申命记",
+      ps: "诗篇", psa: "诗篇", psalm: "诗篇", psalms: "诗篇", isa: "以赛亚书", isaiah: "以赛亚书",
+      matt: "马太福音", matthew: "马太福音", mark: "马可福音", luke: "路加福音", john: "约翰福音",
+      acts: "使徒行传", rom: "罗马书", romans: "罗马书", "罗马书": "罗马书", "罗": "罗马书",
+      "1cor": "哥林多前书", "2cor": "哥林多后书", gal: "加拉太书", galatians: "加拉太书",
+      eph: "以弗所书", ephesians: "以弗所书", phil: "腓立比书", col: "歌罗西书",
+      heb: "希伯来书", hebrews: "希伯来书", jas: "雅各书", rev: "启示录",
+    };
+    function updateZhScripture() {
+      const s = document.getElementById("zhScriptureIn").value.trim();
+      const m = s.match(/^([1-3]?\s*[A-Za-z\u4e00-\u9fff]+)\.?\s*(\d+)\s*[:：]\s*(\d+(?:\s*[-–]\s*\d+)?)$/);
+      if (!m) { document.getElementById("zhScriptureOut").textContent = "Format: Romans 1:4 or Gen 1:26-28"; return; }
+      const k = m[1].trim().toLowerCase().replace(/\s+/g, "");
+      const bk = BOOK_ZH[k] || m[1].trim();
+      const vs = m[3].replace(/\s*-\s*/g, "–").replace(/\s+/g, "");
+      document.getElementById("zhScriptureOut").textContent = `${bk}${intToZh(m[2])}章${vs}节`;
+    }
+
+    function addToFootnoteQueue() {
+      if (!LAST_OUT.turFull) return;
+      FOOTNOTE_QUEUE.push(LAST_OUT.turFull);
+      document.getElementById("queueCnt").textContent = String(FOOTNOTE_QUEUE.length);
+      showToast(`Added footnote #${FOOTNOTE_QUEUE.length} to batch`);
+    }
+    function copyFootnoteQueue() {
+      if (!FOOTNOTE_QUEUE.length) { showToast("Batch is empty — click Add first"); return; }
+      const txt = FOOTNOTE_QUEUE.map((f, i) => `${i + 1}. ${f}`).join("\n\n");
+      copyText(txt, `Copied ${FOOTNOTE_QUEUE.length} double-spaced Turabian footnotes`);
+    }
+
+    // Morphology Decoder
+    const G_POS = { "A-":["Adjective","形容词"],"C-":["Conjunction","连词"],"D-":["Adverb","副词"],"I-":["Interjection","感叹词"],"N-":["Noun","名词"],"P-":["Preposition","介词"],"RA":["Definite Article","定冠词"],"RD":["Demonstrative Pronoun","指示代词"],"RI":["Interrogative/Indefinite Pronoun","疑问/不定代词"],"RP":["Personal Pronoun","人称代词"],"RR":["Relative Pronoun","关系代词"],"V-":["Verb","动词"],"X-":["Particle","助词"] };
+    const G_TENSE = { P:["Present","现在时"], I:["Imperfect","未完成时"], F:["Future","将来时"], A:["Aorist","不定过去时"], X:["Perfect","完成时"], Y:["Pluperfect","过去完成时"] };
+    const G_VOICE = { A:["Active","主动语态"], M:["Middle","关身语态"], P:["Passive","被动语态"] };
+    const G_MOOD = { I:["Indicative","直说语气"], D:["Imperative","命令语气"], S:["Subjunctive","虚拟语气"], O:["Optative","祈愿语气"], N:["Infinitive","不定词"], P:["Participle","分词"] };
+    const G_PERSON = { 1:["1st Person","第一人称"], 2:["2nd Person","第二人称"], 3:["3rd Person","第三人称"] };
+    const G_CASE = { N:["Nominative","主格"], G:["Genitive","属格"], D:["Dative","与格"], A:["Accusative","宾格"], V:["Vocative","呼格"] };
+    const G_NUM = { S:["Singular","单数"], P:["Plural","复数"] };
+    const G_GEN = { M:["Masculine","阳性"], F:["Feminine","阴性"], N:["Neuter","中性"] };
+    const H_STEM = { q:["Qal","Qal 简单主动"], N:["Niphal","Niphal 被动/反身"], p:["Piel","Piel 加强主动"], P:["Pual","Pual 加强被动"], h:["Hiphil","Hiphil 使役主动"], H:["Hophal","Hophal 使役被动"], t:["Hithpael","Hithpael 反身"] };
+    const H_CONJ = { p:["Perfect (Qatal)","完成式 Qatal"], q:["Weqatal","连词完成式 Weqatal"], i:["Imperfect (Yiqtol)","未完成式 Yiqtol"], w:["Wayyiqtol (Narrative)","叙事连词未完成式 Wayyiqtol"], h:["Cohortative","劝勉式"], j:["Jussive","祈使式"], v:["Imperative","命令式"], r:["Active Participle","主动分词"], s:["Passive Participle","被动分词"], a:["Infinitive Absolute","绝对不定词"], c:["Infinitive Construct","附着不定词"] };
+    const H_GEN = { m:["Masc.","阳性"], f:["Fem.","阴性"], b:["Common","通性"], c:["Common","通性"] };
+    const H_NUM = { s:["Sg.","单数"], p:["Pl.","复数"], d:["Dual","双数"] };
+    const H_STATE = { a:["Absolute","绝对态"], c:["Construct","附着态"], d:["Determined","定冠态"] };
+
+    function setMorph(code, ctx) {
+      document.getElementById("morphInput").value = code;
+      document.getElementById("morphContext").textContent = `Example: ${ctx}`;
+      updateMorph();
+    }
+
+    function updateMorph() {
+      const s = document.getElementById("morphInput").value.trim();
+      const box = document.getElementById("morphResult");
+      if (!s) { box.innerHTML = "<p>Enter a MorphGNT or OSHM code.</p>"; return; }
+      let lang, en = [], zh = [], caution = [];
+
+      if (/^[HA][A-Z]/i.test(s) || s.includes("/")) {
+        lang = "Biblical Hebrew (OSHM / WLC)";
+        const body = (s.startsWith("H") || s.startsWith("A")) ? s.slice(1) : s;
+        for (const seg of body.split("/").filter(Boolean)) {
+          const t = seg[0];
+          if (t === "C") { en.push("Conjunction (waw)"); zh.push("连词 (waw)"); }
+          else if (t === "R") { const d = seg.slice(1).includes("d"); en.push("Preposition" + (d?" + Def. Art.":"")); zh.push("介词" + (d?"＋定冠词":"")); }
+          else if (t === "T") { en.push(seg[1]==="o"?"Direct Object Marker (ʾet)":seg[1]==="d"?"Definite Article":"Particle"); zh.push(seg[1]==="o"?"直接受词标记 (ʾet)":seg[1]==="d"?"定冠词":"助词"); }
+          else if (t === "V") {
+            const e = ["Verb"], z = ["动词"];
+            if (H_STEM[seg[1]]) { e.push(H_STEM[seg[1]][0]); z.push(H_STEM[seg[1]][1]); }
+            if (H_CONJ[seg[2]]) { e.push(H_CONJ[seg[2]][0]); z.push(H_CONJ[seg[2]][1]); }
+            if (seg[2] === "w") caution.push("Hebrew Discourse Note: Wayyiqtol drives the foreground narrative mainline. Look for non-wayyiqtol (X-Qatal) clauses that signal background or climax.");
+            if (seg[1] === "p") caution.push("IBHS Guardrail: Do not reduce Piel mechanically to 'intensive.' Check factitive, resultative, or lexicalized usage in HALOT / IBHS.");
+            for (const ch of seg.slice(3)) {
+              if ("123".includes(ch)) { e.push(`${ch}p`); z.push(`第${ch}人称`); }
+              else if (H_GEN[ch]) { e.push(H_GEN[ch][0]); z.push(H_GEN[ch][1]); }
+              else if (H_NUM[ch]) { e.push(H_NUM[ch][0]); z.push(H_NUM[ch][1]); }
+              else if (H_STATE[ch]) { e.push(H_STATE[ch][0]); z.push(H_STATE[ch][1]); }
+            }
+            en.push(e.join(" ")); zh.push(z.join(" · "));
+          } else if (t === "N") {
+            const e = ["Noun"], z = ["名词"];
+            if (seg[1] === "p") { e.push("Proper"); z.push("专有名词"); }
+            else if (seg[1] === "c") { e.push("Common"); z.push("普通名词"); }
+            if (H_GEN[seg[2]]) { e.push(H_GEN[seg[2]][0]); z.push(H_GEN[seg[2]][1]); }
+            if (H_NUM[seg[3]]) { e.push(H_NUM[seg[3]][0]); z.push(H_NUM[seg[3]][1]); }
+            if (H_STATE[seg[4]]) { e.push(H_STATE[seg[4]][0]); z.push(H_STATE[seg[4]][1]); }
+            en.push(e.join(" ")); zh.push(z.join(" · "));
+          } else if (t === "S") {
+            const e = ["Pronominal Suffix"], z = ["人称代词后缀"];
+            for (const ch of seg.slice(2)) {
+              if ("123".includes(ch)) { e.push(`${ch}p`); z.push(`第${ch}人称`); }
+              else if (H_GEN[ch]) { e.push(H_GEN[ch][0]); z.push(H_GEN[ch][1]); }
+              else if (H_NUM[ch]) { e.push(H_NUM[ch][0]); z.push(H_NUM[ch][1]); }
+            }
+            en.push(e.join(" ")); zh.push(z.join(" · "));
+          } else { en.push(seg); zh.push(seg); }
+        }
+        en = en.join(" + "); zh = zh.join(" ＋ ");
+      } else {
+        lang = "Koine Greek (MorphGNT / SBLGNT)";
+        const parts = s.split(/\s+/);
+        let pos = parts.length >= 2 ? parts[0] : (parts[0].length === 10 ? parts[0].slice(0,2) : "V-");
+        let code = parts.length >= 2 ? parts[1] : (parts[0].length === 10 ? parts[0].slice(2) : parts[0]);
+        en.push(G_POS[pos] ? G_POS[pos][0] : pos);
+        zh.push(G_POS[pos] ? G_POS[pos][1] : pos);
+        if (code.length === 8) {
+          const [p,t,v,m,c,n,g] = code.split("");
+          for (const [ch, mp] of [[t,G_TENSE],[v,G_VOICE],[m,G_MOOD],[p,G_PERSON],[c,G_CASE],[n,G_NUM],[g,G_GEN]]) {
+            if (mp[ch]) { en.push(mp[ch][0]); zh.push(mp[ch][1]); }
+          }
+          if (t === "A") caution.push("Carson Fallacy Guardrail: Do NOT mechanically preach the Aorist as 'once-for-all completed action.' Aorist conveys perfective/summary aspect; time and punctiliar nuance depend on mood and context (Fanning / Wallace).");
+          if (m === "P") caution.push("Syntax Check: Identify whether this participle functions adverbially (temporal/causal/means/result), adjectivally (attributive/substantival), or as attendant circumstance relative to the main verb.");
+        }
+        en = en.join(" · "); zh = zh.join(" · ");
+      }
+
+      box.innerHTML = `
+        <div class="out-block">
+          <div class="out-head"><span>${lang}</span><button class="btn btn-gold btn-sm" onclick="copyText('${en.replace(/'/g,"\\'")} / ${zh.replace(/'/g,"\\'")}', 'Copied parsing')">Copy</button></div>
+          <div style="font-weight:700; color:var(--navy-900); font-size:1rem; margin-bottom:0.25rem;">${en}</div>
+          <div style="color:var(--ink-700); font-size:0.9rem;">中文词法：${zh}</div>
+        </div>
+        ${caution.map(c => `<div class="guardrail">⚠️ ${c}</div>`).join("")}
+      `;
+    }
+
+    // Checklist
+    const CHECKS = [
+      ["Primary Text Verified", "Checked the actual Hebrew (WLC) / Greek (SBLGNT/NA28) text rather than trusting an AI summary from memory."],
+      ["Zero Root / Etymological Fallacy", "Word meaning is established by immediate literary context and BDAG/HALOT, not speculative etymology or bilingual puns (Carson)."],
+      ["Tense & Aspect Restraint", "Avoided mechanical over-reading of Greek aorists ('once-for-all') or Hebrew stems ('Piel = always intensive')."],
+      ["Every Print Page Number Verified", "Every commentary quote and page number (NICNT, BECNT, WBC, NICOT) was visually checked in the actual book or Logos—zero fabricated citations."],
+      ["4-Tier Evidence Discipline", "Clearly separated ① explicit textual statement, ② contextual inference, ③ canonical/systematic synthesis, and ④ pastoral reflection."],
+      ["Genre-Specific Boundaries", "Did not turn one-time redemptive-historical narrative descriptions into unconditional universal promises or rigid church regulations."],
+      ["Major Interpretive Options Weighed", "Reviewed at least 2–3 standard commentaries on disputed cruxes (noting both consensus and genuine scholarly divergence)."],
+      ["Gospel-Driven Application", "Application flows from who God is and what Christ accomplished—avoiding moralism, legalism, or prosperity theology."],
+    ];
+    function renderChecklist() {
+      const wrap = document.getElementById("checklistWrap");
+      wrap.innerHTML = CHECKS.map((item, i) => `
+        <label class="check-item">
+          <input type="checkbox" onchange="updateScore()" />
+          <div>
+            <div style="font-weight:700; font-size:0.9rem; color:var(--navy-900);">${i+1}. ${item[0]}</div>
+            <div style="font-size:0.83rem; color:var(--ink-700);">${item[1]}</div>
+          </div>
+        </label>
+      `).join("");
+    }
+    function updateScore() {
+      const checked = document.querySelectorAll("#checklistWrap input:checked").length;
+      document.getElementById("auditScore").textContent = `${checked} / ${CHECKS.length} Verified`;
+    }
+    function copyAntiHallucinationPrompt() {
+      const p = `Act as a seminary-grade historical-grammatical exegetical auditor (following D. A. Carson's Exegetical Fallacies and Daniel Wallace's Greek syntax rigor).\nReview my draft strictly against the primary text and verified sources I provide:\n1. Flag any unverified or potentially fabricated commentary citations or page numbers.\n2. Catch any root/etymological fallacies or mechanical tense/stem over-readings.\n3. Enforce 4-tier evidence boundaries: separate (1) explicit text, (2) contextual inference, (3) canonical synthesis, and (4) pastoral reflection—flag any overstatement.\n4. Check that application is gospel-driven rather than moralistic.\n\n[Paste verified passage & draft below]`;
+      copyText(p, "Copied Seminary Anti-Hallucination Audit Prompt");
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.getElementById("panel-" + id).classList.add("active");
+    }
+    function setLang(lang, btn) {
+      document.querySelectorAll(".lang-pill button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll("[data-en]").forEach(el => {
+        el.textContent = el.getAttribute("data-" + lang) || el.textContent;
+      });
+    }
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.style.display = "none", 2300);
+    }
+    async function copyText(txt, label) {
+      try { await navigator.clipboard.writeText(txt); }
+      catch {
+        const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
+      }
+      showToast(label || "Copied");
+    }
+    function copyOut(key) { copyText(LAST_OUT[key] || "", "Copied formatted citation"); }
+    function copyById(id, label) { copyText(document.getElementById(id).textContent, `Copied ${label}`); }
+
+    updateCitation();
+    updateZhScripture();
+    updateMorph();
+    renderChecklist();
+  </script>
+</body>
+</html>

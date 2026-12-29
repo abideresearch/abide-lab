@@ -1,0 +1,10 @@
+{
+  "name": "abide-lab",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "description": "Free browser utilities for seminary students & biblical researchers: Turabian 9th / SBL 2nd citation generator, Greek/Hebrew morphology decoder, and AI anti-hallucination checklist.",
+  "scripts": {
+    "test": "node --test tests/test_abide_lab.mjs"
+  }
+}
